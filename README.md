@@ -92,7 +92,8 @@ ConvRot (pruned) + turbo LoRA, comfy kitchen attention, one reference image, er_
 | 3 s, 1920×1088 | 49.8k | – | 104 s/step |
 
 - The 6 s clip came out byte-identical with and without the node (same file hash, video and audio).
-- `verify` on GPU: attention max |diff| 0; output layer `+ head` max |diff| 1.9e-4 (video), 0 (audio).
+- `verify` on GPU: attention max |diff| 0; output layer `chunked norm` max |diff| 0 (video and audio);
+  output layer `+ head` max |diff| 1.9e-4 (video), 0 (audio).
 - Before the output layer was chunked, 13 s and 15 s ran all 50 blocks and then stopped in the stock
   output layer.
 - Step time follows the token count, not how the tokens were obtained: 3 s at 2 MP costs about the
@@ -165,9 +166,10 @@ clip came out byte-identical with and without the node (video and audio streams)
 Only exception: 1-row chunks with bf16 weights (CPU matmul kernel switch, rounding level); not reachable
 from the node (minimum 256).
 
-Not yet tested on GPU: `final_layer = chunked norm (bit-exact)` (bit-exact on CPU; `+ head` was run on
-GPU, see Measured) and the sparse attention path. ComfyUI's allocation recorder logged one graph break
-in some runs with the node and none in others; the output was unaffected.
+On GPU, `verify` also reported max |diff| 0 for the output layer in `chunked norm` mode (37k video rows,
+several chunks). Not yet tested on GPU: the sparse attention path. ComfyUI's allocation recorder logged
+up to two graph breaks in some runs with the node (more with `verify` on) and none in others; the output
+was unaffected.
 
 ## Related projects
 
